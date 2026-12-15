@@ -5,28 +5,28 @@ export function getOpenApiSpec(baseUrl: string) {
       title: 'Strenly Exercise API',
       version: '1.0.0',
       description:
-        'Mobile-First & Web-compatible standalone Exercise & Interactive Anatomical Muscle Map API with bilingual TR/EN support, 0–100 muscle activation scores, tap-to-play Animated WebP media, and offline delta sync.',
+        'Production REST API for fitness applications, interactive anatomical muscle maps, and workout trackers. Global edge delivery with bilingual EN/TR data, 0–100 muscle activation scores, tap-to-play WebP animations, and offline delta sync.',
     },
     servers: [{ url: baseUrl }],
     paths: {
       '/api/v1/health': {
         get: {
           tags: ['System'],
-          summary: 'Health Check',
-          description: 'Verifies Cloudflare Workers edge runtime and D1 SQLite database connectivity.',
+          summary: 'Service Status',
+          description: 'Checks API operational status and global edge availability.',
           responses: {
-            '200': { description: 'Service and database are healthy' },
-            '503': { description: 'Database unavailable' },
+            '200': { description: 'API is operational' },
+            '503': { description: 'Service temporarily degraded' },
           },
         },
       },
       '/api/v1/meta': {
         get: {
           tags: ['System'],
-          summary: 'Catalog Metadata',
-          description: 'Returns current catalog version, last update timestamp, total exercise count, verified vs. pending visual counts, and muscle/equipment totals for offline cache validation.',
+          summary: 'Catalog Version',
+          description: 'Returns the active catalog version, last update timestamp, and resource totals for client-side cache validation.',
           responses: {
-            '200': { description: 'Catalog version and live counts' },
+            '200': { description: 'Catalog version and totals' },
           },
         },
       },
@@ -34,20 +34,20 @@ export function getOpenApiSpec(baseUrl: string) {
         get: {
           tags: ['Exercises'],
           summary: 'List & Filter Exercises',
-          description: 'Multi-filter search across 900+ real exercises with bilingual localization, anatomical sub-muscle filtering, activation threshold, equipment, difficulty, and pagination.',
+          description: 'Search and filter across the complete exercise catalog by language, anatomical sub-muscle, activation threshold, equipment, difficulty, and workout tracking type.',
           parameters: [
-            { name: 'lang', in: 'query', schema: { type: 'string', enum: ['en', 'tr', 'all'], default: 'en' }, description: 'Response language (en, tr, or all for both)' },
-            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Search by name, slug, or alias (e.g. bench, squat, lateral)' },
-            { name: 'muscle', in: 'query', schema: { type: 'string' }, description: 'Exact anatomical sub-muscle ID (e.g. lateral_deltoid, upper_chest)' },
+            { name: 'lang', in: 'query', schema: { type: 'string', enum: ['en', 'tr', 'all'], default: 'en' }, description: 'Response language (en, tr, or all for bilingual payloads)' },
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Search by exercise name, slug, or alias (e.g. bench, squat, lateral)' },
+            { name: 'muscle', in: 'query', schema: { type: 'string' }, description: 'Target anatomical sub-muscle ID (e.g. lateral_deltoid, upper_chest)' },
             { name: 'muscle_group', in: 'query', schema: { type: 'string', enum: ['chest', 'shoulders', 'back', 'arms', 'legs', 'core'] }, description: 'Parent muscle group' },
             { name: 'equipment', in: 'query', schema: { type: 'string', enum: ['barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'ez_bar', 'kettlebell', 'band', 'pullup_bar', 'parallel_bars', 'medicine_ball', 'exercise_ball', 'foam_roller', 'other'] }, description: 'Equipment identifier' },
             { name: 'level', in: 'query', schema: { type: 'string', enum: ['beginner', 'intermediate', 'expert'] }, description: 'Difficulty level' },
-            { name: 'tracking_type', in: 'query', schema: { type: 'string', enum: ['weight_reps', 'bodyweight_reps', 'assisted_bodyweight', 'duration', 'distance_duration'] }, description: 'Workout tracker logging mode' },
+            { name: 'tracking_type', in: 'query', schema: { type: 'string', enum: ['weight_reps', 'bodyweight_reps', 'assisted_bodyweight', 'duration', 'distance_duration'] }, description: 'Recommended workout logging format' },
             { name: 'min_activation', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 }, description: 'Minimum muscle activation score (1–100)' },
-            { name: 'has_visual', in: 'query', schema: { type: 'string', enum: ['true', 'false'] }, description: 'Filter exercises with verified Strenly Alien Mascot visuals' },
-            { name: 'popular', in: 'query', schema: { type: 'string', enum: ['true', 'false'] }, description: 'Filter core flagship exercises' },
+            { name: 'has_visual', in: 'query', schema: { type: 'string', enum: ['true', 'false'] }, description: 'Filter exercises that include instructional visual animations' },
+            { name: 'popular', in: 'query', schema: { type: 'string', enum: ['true', 'false'] }, description: 'Filter foundational high-demand exercises' },
             { name: 'page', in: 'query', schema: { type: 'integer', default: 1 }, description: 'Page number (1-indexed)' },
-            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Results per page (max 100)' },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Items per page (max 100)' },
           ],
           responses: {
             '200': { description: 'Paginated list of matching exercises' },
@@ -59,13 +59,13 @@ export function getOpenApiSpec(baseUrl: string) {
         get: {
           tags: ['Exercises'],
           summary: 'Get Exercise Detail',
-          description: 'Returns complete step-by-step instructions, coaching tips, common mistakes, 0–100 muscle activation matrix, biomechanics metrics, and tap-to-play media URLs.',
+          description: 'Returns step-by-step instructions, coaching cues, common mistakes, 0–100 muscle activation breakdown, biomechanical metrics, and WebP / Animated WebP media URLs.',
           parameters: [
-            { name: 'id', in: 'path', required: true, schema: { type: 'string', default: 'cable-lateral-raise' }, description: 'Exercise slug identifier' },
+            { name: 'id', in: 'path', required: true, schema: { type: 'string', default: 'barbell-bench-press' }, description: 'Exercise slug identifier' },
             { name: 'lang', in: 'query', schema: { type: 'string', enum: ['en', 'tr', 'all'], default: 'en' }, description: 'Response language' },
           ],
           responses: {
-            '200': { description: 'Full exercise object' },
+            '200': { description: 'Complete exercise object' },
             '404': { description: 'Exercise not found' },
           },
         },
@@ -652,6 +652,7 @@ export function renderScalarDocsHtml(specUrl: string): string {
     const SPEC_URL = ${JSON.stringify(specUrl)};
     let specData = null;
     let metaData = null;
+    let sampleExercise = null;
     let endpoints = [];
     let activeId = 'overview';
     let activeCodeLang = 'curl';
@@ -787,14 +788,14 @@ export function renderScalarDocsHtml(specUrl: string): string {
       docPane.innerHTML =
         '<div class="breadcrumb">Getting Started / Overview</div>'
         + '<h1 class="doc-h1">Strenly Exercise API</h1>'
-        + '<p class="doc-lead">Standalone, zero-cold-start Exercise &amp; Interactive Anatomical Muscle Map API built on Cloudflare Workers + D1. Designed for Mobile-First apps and Web/PWA clients with bilingual EN/TR content, 0–100 muscle activation scores, and offline delta sync.</p>'
+        + '<p class="doc-lead">High-performance Exercise &amp; Anatomical Muscle Map REST API engineered for mobile fitness apps, workout trackers, and web platforms. Built with global edge caching, bilingual EN/TR localization, 0–100 muscle activation scoring, and offline delta sync.</p>'
         + '<div class="stats-grid">'
         + '<div class="stat-card"><div class="stat-value accent">' + esc(m.total_exercises) + '</div><div class="stat-label">Exercises</div></div>'
         + '<div class="stat-card"><div class="stat-value">' + esc(m.total_muscles) + '</div><div class="stat-label">Sub-Muscles</div></div>'
         + '<div class="stat-card"><div class="stat-value">' + esc(m.total_equipments) + '</div><div class="stat-label">Equipments</div></div>'
-        + '<div class="stat-card"><div class="stat-value">' + esc(m.verified_visuals) + '</div><div class="stat-label">Verified Visuals</div></div>'
+        + '<div class="stat-card"><div class="stat-value">EN / TR</div><div class="stat-label">Languages</div></div>'
         + '</div>'
-        + '<div class="section-heading">Base Server</div>'
+        + '<div class="section-heading">Base URL</div>'
         + '<div class="endpoint-bar">'
         + '<span class="method-pill m-get">BASE</span>'
         + '<span class="endpoint-path">' + esc(base) + '</span>'
@@ -802,9 +803,9 @@ export function renderScalarDocsHtml(specUrl: string): string {
         + '</div>'
         + '<div class="section-heading">Core Capabilities</div>'
         + '<div class="feature-grid">'
-        + '<div class="feature-card"><h3>Interactive Muscle Map</h3><p>Query <code>/api/v1/muscles/{id}</code> when a user taps any anatomical region to get exercises ranked by 0–100 activation score.</p></div>'
-        + '<div class="feature-card"><h3>Offline-First Delta Sync</h3><p>Check <code>/api/v1/meta</code> for catalog version changes and pull only modified records via <code>/api/v1/exercises/sync?since=</code>.</p></div>'
-        + '<div class="feature-card"><h3>Bilingual EN + TR</h3><p>Pass <code>?lang=en</code>, <code>?lang=tr</code>, or <code>?lang=all</code> on any endpoint for localized names, tips, and coaching notes.</p></div>'
+        + '<div class="feature-card"><h3>Interactive Muscle Map</h3><p>Query <code>/api/v1/muscles/{id}</code> when a user taps any anatomical region to retrieve exercises ranked by 0–100 activation score.</p></div>'
+        + '<div class="feature-card"><h3>Offline-First Delta Sync</h3><p>Poll <code>/api/v1/meta</code> for catalog version changes and pull only updated records via <code>/api/v1/exercises/sync?since=</code>.</p></div>'
+        + '<div class="feature-card"><h3>Bilingual EN + TR</h3><p>Pass <code>?lang=en</code>, <code>?lang=tr</code>, or <code>?lang=all</code> on any endpoint for localized names, cues, and coaching notes.</p></div>'
         + '<div class="feature-card"><h3>Smart Alternatives</h3><p>Call <code>/api/v1/exercises/{id}/alternatives</code> to suggest high-stimulus swaps when gym equipment is occupied.</p></div>'
         + '</div>';
 
@@ -812,16 +813,16 @@ export function renderScalarDocsHtml(specUrl: string): string {
         copyWithFeedback(e.currentTarget, base);
       });
 
-      const quickUrl = base + '/api/v1/muscles/lateral_deltoid?lang=en';
+      const quickUrl = base + '/api/v1/exercises/barbell-bench-press?lang=en';
       codePane.innerHTML =
         '<div class="panel">'
         + '<div class="panel-head"><span class="panel-title">Quick Start Request</span><button class="icon-btn" id="copy-quick">' + ICONS.copy + '<span>Copy</span></button></div>'
         + '<pre class="code-body">' + esc(buildSnippet(quickUrl, 'curl')) + '</pre>'
-        + '<div class="panel-footer"><span class="server-url">GET /api/v1/muscles/lateral_deltoid</span><button class="btn-run" id="btn-try-first">' + ICONS.play + '<span>Explore Endpoints</span></button></div>'
+        + '<div class="panel-footer"><span class="server-url">GET /api/v1/exercises/barbell-bench-press</span><button class="btn-run" id="btn-try-first">' + ICONS.play + '<span>Explore Endpoints</span></button></div>'
         + '</div>'
         + '<div class="panel">'
-        + '<div class="panel-head"><span class="panel-title">Live Catalog Metadata</span><span class="chip">' + esc(m.catalog_version) + '</span></div>'
-        + '<pre class="code-body response-scroll">' + highlightJson({ data: m }) + '</pre>'
+        + '<div class="panel-head"><span class="panel-title">Example Response</span><span class="status-code sc-2xx">200 OK</span></div>'
+        + '<pre class="code-body response-scroll">' + highlightJson(sampleExercise || { data: { id: 'barbell-bench-press' } }) + '</pre>'
         + '</div>';
 
       document.getElementById('copy-quick').addEventListener('click', (e) => {
@@ -1005,19 +1006,22 @@ export function renderScalarDocsHtml(specUrl: string): string {
     }
 
     async function init() {
-      const [specRes, metaRes] = await Promise.all([
+      const [specRes, metaRes, sampleRes] = await Promise.all([
         fetch(SPEC_URL),
         fetch('/api/v1/meta').catch(() => null),
+        fetch('/api/v1/exercises/barbell-bench-press?lang=en').catch(() => null),
       ]);
       specData = await specRes.json();
+      if (sampleRes && sampleRes.ok) {
+        sampleExercise = await sampleRes.json();
+      }
       if (metaRes && metaRes.ok) {
         const mj = await metaRes.json();
         metaData = mj.data;
         document.getElementById('topbar-stats').innerHTML =
           '<span class="dot-live"></span><span>'
           + metaData.total_exercises + ' exercises · '
-          + metaData.total_muscles + ' muscles · '
-          + metaData.verified_visuals + ' visuals</span>';
+          + metaData.total_muscles + ' sub-muscles · EN / TR</span>';
       }
 
       endpoints = [];
