@@ -9,7 +9,11 @@
 - **Proje Adı:** **Strenly** (`c:\Users\oktay\OneDrive\Masaüstü\strenly`)
 - **Uzun Vadeli Vizyon:** **Mobile-First** (öncelikli mobil deneyim, aynı zamanda tarayıcı/Web PWA uyumlu) kapsamlı fitness ekosistemi: **Özel Egzersiz Veritabanı + İnteraktif Tıklanabilir Kas Haritası + Workout Tracker + Vücut Ölçüm Takibi (Size/Measurement Tracker) + Pedometer**.
 - **Mevcut Faz Kapsamı:** Şimdilik **yalnızca bağımsız Egzersiz API'si (Standalone Exercise API)** ve **30 Temel Hareket Görsel Paketi (Paket 1)**.
-- **Mevcut Aşama:** **Faz 1–3 (Bağımsız Egzersiz API'si — Hono + TS + Zod + Cloudflare D1 + OpenAPI/Scalar + 11/11 Vitest + Lokal D1 Migration & Seed) TAMAMLANDI!** İlk 6/30 temel hareket görseli hazır; kalan 24 görsel için zamanlayıcı (~16:05) aktif.
+- **Mevcut Aşama:** **CANLI DEPLOY TAMAMLANDI!** `https://strenly-exercise-api.oktaywhite.workers.dev` (914 egzersiz, 24 anatomik alt kas, 14 ekipman — EEUR Cloudflare D1, 7ms startup, 0 \$ maliyet). İlk 6/30 temel hareket görseli + Animated WebP hazır; kalan 24 görsel için zamanlayıcı (~16:05) aktif.
+- **Canlı Adresler:**
+  - API & Etkileşimli Dokümantasyon: `https://strenly-exercise-api.oktaywhite.workers.dev/api/v1/docs`
+  - Sağlık & Katalog Meta: `https://strenly-exercise-api.oktaywhite.workers.dev/api/v1/meta`
+  - Cloudflare D1 (`strenly-exercises-db`, EEUR): `4076ba68-77b3-4d45-9ca0-8e88b960c645` (3.58 MB / 5 GB ücretsiz)
 - **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/strenly-api.git` bağlı.
 - **Temel Dosyalar:**
   - `GEMINI.md` — Proje anayasası (Mobile-First + Tarayıcı, Dark-Lime Uzaylı Maskot, WCAG AA, 0 \$ maliyet, Sıfır Sahte Veri)
@@ -143,3 +147,8 @@
   - Harici Scalar CDN kaldırıldı; `src/docs/openapi.ts` %100 Strenly Dark-Lime, İngilizce varsayılan, 3 sütunlu (Sidebar + Editorial Docs + cURL/JS/TS/Dart & Syntax-Highlighted Live Runner), koyu tema scrollbar'lı interaktif API referans portalına dönüştürüldü.
   - `scripts/sync-visuals.ts` (`sharp` + `node-webpmux`) kuruldu ve 6 hazır Uzaylı Maskot görseli optimize WebP (~25–42 KB), thumbnail (~5–7 KB), 2 kare ve tıklayınca oynayan 900ms Animated WebP (~22–36 KB) + `assets/visuals/dist/preview.html` olarak üretildi; `src/index.ts` içine `/media/*` R2 ucu eklendi.
   - **Doğrulama:** `npm run typecheck`, `npm run lint`, `npm test` (**11/11 yeşil**), ilk temiz Git commit atıldı.
+- **2026-12-15 (Oturum 1e — GitHub Push & Canlı 0 \$ Cloudflare Workers + D1 Deploy):**
+  - `origin` → `https://github.com/oktaywhite/strenly-api.git` bağlandı ve `main` dalına pushlandı.
+  - Uzak Cloudflare D1 (`strenly-exercises-db`, `4076ba68-77b3-4d45-9ca0-8e88b960c645`, EEUR) oluşturuldu; `0001_init.sql` (2.92ms) + `seed.sql` (4.551 sorgu, 824ms, 3.58 MB — 914 egzersiz) uygulandı.
+  - `wrangler deploy` ile `https://strenly-exercise-api.oktaywhite.workers.dev` (7ms startup, 55.25 KiB gzip) canlıya alındı.
+  - **Doğrulama:** Canlı HTTPS `/api/v1/health`, `/api/v1/meta` (914 egzersiz) ve `/api/v1/muscles/lateral_deltoid` smoke testleri yeşil. *(Not: Cloudflare R2 henüz hesapta dashboard üzerinden aktive edilmediği için `r2_buckets` geçici olarak yorum satırında; aktive edilince 1 komutla açılıp WebP/Animated WebP yüklenebilir.)*

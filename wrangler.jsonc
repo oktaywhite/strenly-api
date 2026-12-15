@@ -19,14 +19,15 @@
     {
       "binding": "DB",
       "database_name": "strenly-exercises-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "4076ba68-77b3-4d45-9ca0-8e88b960c645",
       "migrations_dir": "src/db/migrations"
     }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA_BUCKET",
-      "bucket_name": "strenly-exercise-media"
-    }
   ]
+  // Uncomment after enabling R2 in Cloudflare Dashboard:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MEDIA_BUCKET",
+  //     "bucket_name": "strenly-exercise-media"
+  //   }
+  // ]
 }
