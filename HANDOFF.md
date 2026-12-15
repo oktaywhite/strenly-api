@@ -110,6 +110,10 @@
 - **Görsel Kimlik (Seçenek B):** **Strenly Uzaylı Maskot** (koyu antrasit `#0E1116` zemin, koyu gri figür, elektrik lime `#B6FF2E` gözler & birincil kas, `#4D7C0F` yardımcı kas, oksuz/metinsiz 2 aşama).
 - **Animasyon Stratejisi:** Statik `thumbnail_url` + kullanıcı dokununca oynayan 2 karelik **Animated WebP** (`animated_url` + `frames: [frame1, frame2]`, `900ms`).
 - **Karakter Cinsiyet Politikası (v1):** İlk sürümde tek sabit nötr Uzaylı Maskot; ileride interaktif vücut haritası SVG'sinde cinsiyet seçimi ve API `media` varyant genişlemesi mümkün.
+- **Ticari / Ücretli API Release Notu (Kapalı Kaynak):** Bu API ileride **ücretli (kapalı kaynak / SaaS)** olarak sunulacaktır. Şu an 0 \$ ve kartsız olarak **Cloudflare Workers Static Assets** (`assets/visuals/dist`) ile servis edilmektedir (Private GitHub reposuyla %100 uyumlu). Ücretli release aşamasına geçilirken kullanıcıya otomatik olarak şunlar sunulup uygulanacaktır:
+  1. Müşteri bazlı `X-API-Key` yönetimi + katmanlı rate-limiting (Free / Pro / Enterprise),
+  2. Görsel varlıkların API anahtarıyla korunması / Cloudflare R2 + imzalı URL (Signed URL) geçişi,
+  3. Kullanım ölçümü (usage metering) ve abonelik faturalandırma (Paddle / Stripe) entegrasyonu.
 
 ---
 

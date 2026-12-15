@@ -8,7 +8,8 @@ import {
   type ExerciseSeed,
 } from '../src/db/data/exercises.js';
 
-const CDN_BASE = process.env.CDN_BASE_URL ?? 'https://cdn.strenly.app';
+const CDN_BASE =
+  process.env.CDN_BASE_URL ?? 'https://strenly-exercise-api.oktaywhite.workers.dev';
 const CATALOG_VERSION = '2026.12.15-v2-full';
 const UPDATED_AT = '2026-12-15T09:00:00Z';
 
@@ -68,11 +69,11 @@ export function buildSeedSql(): string {
   for (const ex of allExercises) {
     const isVerified = VERIFIED_VISUAL_SLUGS.has(ex.id);
     const visualStatus = isVerified ? 'verified' : ex.visual_status;
-    const imageUrl = isVerified ? `${CDN_BASE}/visuals/${ex.id}.webp` : null;
-    const thumbUrl = isVerified ? `${CDN_BASE}/visuals/thumbs/${ex.id}.webp` : null;
-    const animUrl = isVerified ? `${CDN_BASE}/visuals/anim/${ex.id}.webp` : null;
+    const imageUrl = isVerified ? `${CDN_BASE}/${ex.id}.webp` : null;
+    const thumbUrl = isVerified ? `${CDN_BASE}/thumbs/${ex.id}.webp` : null;
+    const animUrl = isVerified ? `${CDN_BASE}/anim/${ex.id}.webp` : null;
     const framesJson = isVerified
-      ? JSON.stringify([`${CDN_BASE}/visuals/frames/${ex.id}-1.webp`, `${CDN_BASE}/visuals/frames/${ex.id}-2.webp`])
+      ? JSON.stringify([`${CDN_BASE}/frames/${ex.id}-1.webp`, `${CDN_BASE}/frames/${ex.id}-2.webp`])
       : '[]';
 
     lines.push(

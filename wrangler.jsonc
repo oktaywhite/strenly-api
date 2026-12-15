@@ -12,8 +12,11 @@
   },
   "vars": {
     "API_VERSION": "1.0.0",
-    "CDN_BASE_URL": "https://cdn.strenly.app",
+    "CDN_BASE_URL": "https://strenly-exercise-api.oktaywhite.workers.dev",
     "ALLOWED_ORIGINS": "*"
+  },
+  "assets": {
+    "directory": "./assets/visuals/dist"
   },
   "d1_databases": [
     {
