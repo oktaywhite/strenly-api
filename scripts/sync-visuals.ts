@@ -19,6 +19,47 @@ interface VisualManifestEntry {
   frame_interval_ms: number;
 }
 
+async function trimStage(inputPath: string, left: number, width: number, height: number) {
+  const halfBuf = await sharp(inputPath)
+    .extract({ left, top: 0, width, height })
+    .toBuffer();
+
+  const { data, info } = await sharp(halfBuf)
+    .trim({ background: '#0E1116', threshold: 22 })
+    .toBuffer({ resolveWithObject: true });
+
+  return { buffer: data, width: info.width, height: info.height };
+}
+
+async function renderAlignedFrame(
+  trimmed: { buffer: Buffer; width: number; height: number },
+  scale: number,
+  canvasSize = 640,
+  bottomMargin = 44
+): Promise<Buffer> {
+  const scaledW = Math.max(1, Math.round(trimmed.width * scale));
+  const scaledH = Math.max(1, Math.round(trimmed.height * scale));
+
+  const resized = await sharp(trimmed.buffer)
+    .resize(scaledW, scaledH, { fit: 'fill' })
+    .toBuffer();
+
+  const offsetLeft = Math.max(0, Math.round((canvasSize - scaledW) / 2));
+  const offsetTop = Math.max(0, canvasSize - bottomMargin - scaledH);
+
+  return sharp({
+    create: {
+      width: canvasSize,
+      height: canvasSize,
+      channels: 4,
+      background: BG_COLOR,
+    },
+  })
+    .composite([{ input: resized, left: offsetLeft, top: offsetTop }])
+    .webp({ quality: 84, effort: 5 })
+    .toBuffer();
+}
+
 async function processExerciseVisual(inputPath: string, slug: string): Promise<VisualManifestEntry> {
   const meta = await sharp(inputPath).metadata();
   const width = meta.width ?? 1408;
@@ -32,21 +73,19 @@ async function processExerciseVisual(inputPath: string, slug: string): Promise<V
     .webp({ quality: 84, effort: 5 })
     .toFile(fullPath);
 
-  // 2. Stage 1 (Left half) & Stage 2 (Right half) -> 640x640 consistent frames
+  // 2. Auto-trim both stages and align them with identical scale, center-X, and floor-anchored bottom-Y
   const frame1Path = join(FRAMES_DIR, `${slug}-1.webp`);
   const frame2Path = join(FRAMES_DIR, `${slug}-2.webp`);
 
-  const frame1Buf = await sharp(inputPath)
-    .extract({ left: 0, top: 0, width: halfWidth, height })
-    .resize(640, 640, { fit: 'contain', background: BG_COLOR })
-    .webp({ quality: 84, effort: 5 })
-    .toBuffer();
+  const stage1 = await trimStage(inputPath, 0, halfWidth, height);
+  const stage2 = await trimStage(inputPath, halfWidth, width - halfWidth, height);
 
-  const frame2Buf = await sharp(inputPath)
-    .extract({ left: halfWidth, top: 0, width: width - halfWidth, height })
-    .resize(640, 640, { fit: 'contain', background: BG_COLOR })
-    .webp({ quality: 84, effort: 5 })
-    .toBuffer();
+  const maxW = Math.max(stage1.width, stage2.width);
+  const maxH = Math.max(stage1.height, stage2.height);
+  const uniformScale = Math.min(552 / maxW, 552 / maxH);
+
+  const frame1Buf = await renderAlignedFrame(stage1, uniformScale);
+  const frame2Buf = await renderAlignedFrame(stage2, uniformScale);
 
   writeFileSync(frame1Path, frame1Buf);
   writeFileSync(frame2Path, frame2Buf);

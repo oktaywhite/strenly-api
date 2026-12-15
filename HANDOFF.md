@@ -10,7 +10,7 @@
 - **Uzun Vadeli Vizyon:** **Mobile-First** (öncelikli mobil deneyim, aynı zamanda tarayıcı/Web PWA uyumlu) kapsamlı fitness ekosistemi: **Özel Egzersiz Veritabanı + İnteraktif Tıklanabilir Kas Haritası + Workout Tracker + Vücut Ölçüm Takibi (Size/Measurement Tracker) + Pedometer**.
 - **Mevcut Faz Kapsamı:** Şimdilik **yalnızca bağımsız Egzersiz API'si (Standalone Exercise API)** ve **30 Temel Hareket Görsel Paketi (Paket 1)**.
 - **Mevcut Aşama:** **Faz 1–3 (Bağımsız Egzersiz API'si — Hono + TS + Zod + Cloudflare D1 + OpenAPI/Scalar + 11/11 Vitest + Lokal D1 Migration & Seed) TAMAMLANDI!** İlk 6/30 temel hareket görseli hazır; kalan 24 görsel için zamanlayıcı (~16:05) aktif.
-- **Depo / Git Durumu:** `git init` yapıldı (henüz remote bağlı değil).
+- **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/strenly-api.git` bağlı.
 - **Temel Dosyalar:**
   - `GEMINI.md` — Proje anayasası (Mobile-First + Tarayıcı, Dark-Lime Uzaylı Maskot, WCAG AA, 0 \$ maliyet, Sıfır Sahte Veri)
   - `AGENTS.md` — Zorunlu AI oturum başlangıç, doğrulama, bitiş ve Context Hygiene protokolü
