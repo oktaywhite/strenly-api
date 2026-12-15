@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local wrangler dev secrets (never commit .dev.vars)
+ADMIN_API_KEY=strenly-local-dev-admin-key-change-me

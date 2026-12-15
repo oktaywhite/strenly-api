@@ -1,0 +1,37 @@
+{
+  "name": "strenly-exercise-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:import": "tsx scripts/import-free-exercise-db.ts",
+    "visuals:build": "tsx scripts/sync-visuals.ts",
+    "db:migrate:local": "wrangler d1 migrations apply strenly-exercises-db --local",
+    "db:seed:local": "tsx scripts/generate-seed-sql.ts && wrangler d1 execute strenly-exercises-db --local --file=src/db/seed.sql",
+    "db:reset:local": "npm run db:migrate:local && npm run db:seed:local",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "hono": "^4.7.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250310.0",
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "node-webpmux": "^3.2.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.8",
+    "wrangler": "^4.0.0"
+  }
+}
